@@ -1,11 +1,12 @@
-import { Link, useLocation } from "@tanstack/react-router";
+import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import {
   LayoutDashboard, Users, UserPlus, CalendarClock, Stethoscope,
   Receipt, MessagesSquare, PhoneCall, Workflow, BarChart3,
   Sparkles, Settings, Building2, Bell, Search, ChevronDown,
-  HeartPulse, ShieldCheck,
+  HeartPulse, ShieldCheck, LogOut, User as UserIcon, Loader2,
 } from "lucide-react";
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useAuth } from "@/hooks/use-auth";
 
 const nav = [
   { group: "Workspace", items: [
@@ -33,6 +34,44 @@ const nav = [
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const { user, profile, loading, signOut } = useAuth();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  // Redirect to /login when not authenticated
+  useEffect(() => {
+    if (!loading && !user) navigate({ to: "/login", replace: true });
+  }, [loading, user, navigate]);
+
+  // Close menu on outside click
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false);
+    };
+    document.addEventListener("mousedown", onClick);
+    return () => document.removeEventListener("mousedown", onClick);
+  }, []);
+
+  if (loading || !user) {
+    return (
+      <div className="min-h-screen grid place-items-center bg-background text-muted-foreground text-sm">
+        <Loader2 className="h-5 w-5 animate-spin" />
+      </div>
+    );
+  }
+
+  const displayName = profile?.full_name || user.email?.split("@")[0] || "User";
+  const initials = displayName.split(" ").map((s) => s[0]).join("").slice(0, 2).toUpperCase();
+  const role = profile?.role || "Member";
+  const branch = profile?.branch || "Medilume";
+
+  const handleLogout = async () => {
+    setMenuOpen(false);
+    await signOut();
+    navigate({ to: "/login", replace: true });
+  };
+
   return (
     <div className="flex min-h-screen bg-background">
       {/* Sidebar */}
@@ -103,15 +142,44 @@ export function AppShell({ children }: { children: ReactNode }) {
               <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-destructive ring-2 ring-card" />
             </button>
             <div className="h-8 w-px bg-border" />
-            <div className="flex items-center gap-2.5 pl-1 pr-2 py-1 rounded-lg hover:bg-muted cursor-pointer">
-              <div className="h-8 w-8 rounded-full bg-gradient-brand grid place-items-center text-xs font-semibold text-white">
-                DR
-              </div>
-              <div className="hidden md:block">
-                <div className="text-sm font-medium leading-tight">Dr. Riya Sharma</div>
-                <div className="text-[11px] text-muted-foreground">Apollo • Admin</div>
-              </div>
-              <ChevronDown className="h-4 w-4 text-muted-foreground" />
+            <div className="relative" ref={menuRef}>
+              <button
+                type="button"
+                onClick={() => setMenuOpen((v) => !v)}
+                className="flex items-center gap-2.5 pl-1 pr-2 py-1 rounded-lg hover:bg-muted"
+              >
+                <div className="h-8 w-8 rounded-full bg-gradient-brand grid place-items-center text-xs font-semibold text-white">
+                  {initials || "U"}
+                </div>
+                <div className="hidden md:block text-left">
+                  <div className="text-sm font-medium leading-tight">{displayName}</div>
+                  <div className="text-[11px] text-muted-foreground">{branch} • {role}</div>
+                </div>
+                <ChevronDown className="h-4 w-4 text-muted-foreground" />
+              </button>
+
+              {menuOpen && (
+                <div className="absolute right-0 mt-2 w-60 rounded-xl border bg-card shadow-soft p-1.5 z-50">
+                  <div className="px-3 py-2.5 border-b mb-1">
+                    <div className="text-sm font-medium truncate">{displayName}</div>
+                    <div className="text-xs text-muted-foreground truncate">{user.email}</div>
+                  </div>
+                  <Link
+                    to="/settings"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm hover:bg-muted"
+                  >
+                    <UserIcon className="h-4 w-4 text-muted-foreground" /> Profile & settings
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm hover:bg-muted text-destructive"
+                  >
+                    <LogOut className="h-4 w-4" /> Log out
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </header>
