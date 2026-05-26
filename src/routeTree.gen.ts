@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as VoicebotRouteImport } from './routes/voicebot'
+import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as PatientsRouteImport } from './routes/patients'
 import { Route as LeadsRouteImport } from './routes/leads'
 import { Route as ConsultationsRouteImport } from './routes/consultations'
@@ -25,6 +26,11 @@ import { Route as IndexRouteImport } from './routes/index'
 const VoicebotRoute = VoicebotRouteImport.update({
   id: '/voicebot',
   path: '/voicebot',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PatientsRoute = PatientsRouteImport.update({
@@ -95,6 +101,7 @@ export interface FileRoutesByFullPath {
   '/consultations': typeof ConsultationsRoute
   '/leads': typeof LeadsRoute
   '/patients': typeof PatientsRoute
+  '/settings': typeof SettingsRoute
   '/voicebot': typeof VoicebotRoute
 }
 export interface FileRoutesByTo {
@@ -109,6 +116,7 @@ export interface FileRoutesByTo {
   '/consultations': typeof ConsultationsRoute
   '/leads': typeof LeadsRoute
   '/patients': typeof PatientsRoute
+  '/settings': typeof SettingsRoute
   '/voicebot': typeof VoicebotRoute
 }
 export interface FileRoutesById {
@@ -124,6 +132,7 @@ export interface FileRoutesById {
   '/consultations': typeof ConsultationsRoute
   '/leads': typeof LeadsRoute
   '/patients': typeof PatientsRoute
+  '/settings': typeof SettingsRoute
   '/voicebot': typeof VoicebotRoute
 }
 export interface FileRouteTypes {
@@ -140,6 +149,7 @@ export interface FileRouteTypes {
     | '/consultations'
     | '/leads'
     | '/patients'
+    | '/settings'
     | '/voicebot'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -154,6 +164,7 @@ export interface FileRouteTypes {
     | '/consultations'
     | '/leads'
     | '/patients'
+    | '/settings'
     | '/voicebot'
   id:
     | '__root__'
@@ -168,6 +179,7 @@ export interface FileRouteTypes {
     | '/consultations'
     | '/leads'
     | '/patients'
+    | '/settings'
     | '/voicebot'
   fileRoutesById: FileRoutesById
 }
@@ -183,6 +195,7 @@ export interface RootRouteChildren {
   ConsultationsRoute: typeof ConsultationsRoute
   LeadsRoute: typeof LeadsRoute
   PatientsRoute: typeof PatientsRoute
+  SettingsRoute: typeof SettingsRoute
   VoicebotRoute: typeof VoicebotRoute
 }
 
@@ -193,6 +206,13 @@ declare module '@tanstack/react-router' {
       path: '/voicebot'
       fullPath: '/voicebot'
       preLoaderRoute: typeof VoicebotRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/patients': {
@@ -287,6 +307,7 @@ const rootRouteChildren: RootRouteChildren = {
   ConsultationsRoute: ConsultationsRoute,
   LeadsRoute: LeadsRoute,
   PatientsRoute: PatientsRoute,
+  SettingsRoute: SettingsRoute,
   VoicebotRoute: VoicebotRoute,
 }
 export const routeTree = rootRouteImport
