@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as VoicebotRouteImport } from './routes/voicebot'
 import { Route as PatientsRouteImport } from './routes/patients'
 import { Route as LeadsRouteImport } from './routes/leads'
 import { Route as ChatbotRouteImport } from './routes/chatbot'
@@ -16,6 +17,11 @@ import { Route as BillingRouteImport } from './routes/billing'
 import { Route as AppointmentsRouteImport } from './routes/appointments'
 import { Route as IndexRouteImport } from './routes/index'
 
+const VoicebotRoute = VoicebotRouteImport.update({
+  id: '/voicebot',
+  path: '/voicebot',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PatientsRoute = PatientsRouteImport.update({
   id: '/patients',
   path: '/patients',
@@ -54,6 +60,7 @@ export interface FileRoutesByFullPath {
   '/chatbot': typeof ChatbotRoute
   '/leads': typeof LeadsRoute
   '/patients': typeof PatientsRoute
+  '/voicebot': typeof VoicebotRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -62,6 +69,7 @@ export interface FileRoutesByTo {
   '/chatbot': typeof ChatbotRoute
   '/leads': typeof LeadsRoute
   '/patients': typeof PatientsRoute
+  '/voicebot': typeof VoicebotRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -71,6 +79,7 @@ export interface FileRoutesById {
   '/chatbot': typeof ChatbotRoute
   '/leads': typeof LeadsRoute
   '/patients': typeof PatientsRoute
+  '/voicebot': typeof VoicebotRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -81,8 +90,16 @@ export interface FileRouteTypes {
     | '/chatbot'
     | '/leads'
     | '/patients'
+    | '/voicebot'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/appointments' | '/billing' | '/chatbot' | '/leads' | '/patients'
+  to:
+    | '/'
+    | '/appointments'
+    | '/billing'
+    | '/chatbot'
+    | '/leads'
+    | '/patients'
+    | '/voicebot'
   id:
     | '__root__'
     | '/'
@@ -91,6 +108,7 @@ export interface FileRouteTypes {
     | '/chatbot'
     | '/leads'
     | '/patients'
+    | '/voicebot'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -100,10 +118,18 @@ export interface RootRouteChildren {
   ChatbotRoute: typeof ChatbotRoute
   LeadsRoute: typeof LeadsRoute
   PatientsRoute: typeof PatientsRoute
+  VoicebotRoute: typeof VoicebotRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/voicebot': {
+      id: '/voicebot'
+      path: '/voicebot'
+      fullPath: '/voicebot'
+      preLoaderRoute: typeof VoicebotRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/patients': {
       id: '/patients'
       path: '/patients'
@@ -156,6 +182,7 @@ const rootRouteChildren: RootRouteChildren = {
   ChatbotRoute: ChatbotRoute,
   LeadsRoute: LeadsRoute,
   PatientsRoute: PatientsRoute,
+  VoicebotRoute: VoicebotRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
