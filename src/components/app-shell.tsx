@@ -36,7 +36,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen bg-background">
       {/* Sidebar */}
-      <aside className="hidden lg:flex w-[260px] flex-col bg-sidebar text-sidebar-foreground">
+      <aside className="hidden md:flex w-[240px] lg:w-[260px] flex-col bg-sidebar text-sidebar-foreground">
         <div className="flex items-center gap-2.5 px-5 h-16 border-b border-sidebar-border">
           <div className="h-9 w-9 rounded-xl bg-gradient-brand grid place-items-center shadow-glow">
             <HeartPulse className="h-5 w-5 text-white" strokeWidth={2.5} />
