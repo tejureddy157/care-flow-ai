@@ -9,8 +9,80 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as VoicebotRouteImport } from './routes/voicebot'
+import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as PatientsRouteImport } from './routes/patients'
+import { Route as LeadsRouteImport } from './routes/leads'
+import { Route as ConsultationsRouteImport } from './routes/consultations'
+import { Route as ChatbotRouteImport } from './routes/chatbot'
+import { Route as BranchesRouteImport } from './routes/branches'
+import { Route as BillingRouteImport } from './routes/billing'
+import { Route as AutomationRouteImport } from './routes/automation'
+import { Route as AppointmentsRouteImport } from './routes/appointments'
+import { Route as AnalyticsRouteImport } from './routes/analytics'
+import { Route as AiInsightsRouteImport } from './routes/ai-insights'
 import { Route as IndexRouteImport } from './routes/index'
 
+const VoicebotRoute = VoicebotRouteImport.update({
+  id: '/voicebot',
+  path: '/voicebot',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PatientsRoute = PatientsRouteImport.update({
+  id: '/patients',
+  path: '/patients',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LeadsRoute = LeadsRouteImport.update({
+  id: '/leads',
+  path: '/leads',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConsultationsRoute = ConsultationsRouteImport.update({
+  id: '/consultations',
+  path: '/consultations',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChatbotRoute = ChatbotRouteImport.update({
+  id: '/chatbot',
+  path: '/chatbot',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BranchesRoute = BranchesRouteImport.update({
+  id: '/branches',
+  path: '/branches',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BillingRoute = BillingRouteImport.update({
+  id: '/billing',
+  path: '/billing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AutomationRoute = AutomationRouteImport.update({
+  id: '/automation',
+  path: '/automation',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppointmentsRoute = AppointmentsRouteImport.update({
+  id: '/appointments',
+  path: '/appointments',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AnalyticsRoute = AnalyticsRouteImport.update({
+  id: '/analytics',
+  path: '/analytics',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AiInsightsRoute = AiInsightsRouteImport.update({
+  id: '/ai-insights',
+  path: '/ai-insights',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -19,28 +91,200 @@ const IndexRoute = IndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/ai-insights': typeof AiInsightsRoute
+  '/analytics': typeof AnalyticsRoute
+  '/appointments': typeof AppointmentsRoute
+  '/automation': typeof AutomationRoute
+  '/billing': typeof BillingRoute
+  '/branches': typeof BranchesRoute
+  '/chatbot': typeof ChatbotRoute
+  '/consultations': typeof ConsultationsRoute
+  '/leads': typeof LeadsRoute
+  '/patients': typeof PatientsRoute
+  '/settings': typeof SettingsRoute
+  '/voicebot': typeof VoicebotRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/ai-insights': typeof AiInsightsRoute
+  '/analytics': typeof AnalyticsRoute
+  '/appointments': typeof AppointmentsRoute
+  '/automation': typeof AutomationRoute
+  '/billing': typeof BillingRoute
+  '/branches': typeof BranchesRoute
+  '/chatbot': typeof ChatbotRoute
+  '/consultations': typeof ConsultationsRoute
+  '/leads': typeof LeadsRoute
+  '/patients': typeof PatientsRoute
+  '/settings': typeof SettingsRoute
+  '/voicebot': typeof VoicebotRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/ai-insights': typeof AiInsightsRoute
+  '/analytics': typeof AnalyticsRoute
+  '/appointments': typeof AppointmentsRoute
+  '/automation': typeof AutomationRoute
+  '/billing': typeof BillingRoute
+  '/branches': typeof BranchesRoute
+  '/chatbot': typeof ChatbotRoute
+  '/consultations': typeof ConsultationsRoute
+  '/leads': typeof LeadsRoute
+  '/patients': typeof PatientsRoute
+  '/settings': typeof SettingsRoute
+  '/voicebot': typeof VoicebotRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/ai-insights'
+    | '/analytics'
+    | '/appointments'
+    | '/automation'
+    | '/billing'
+    | '/branches'
+    | '/chatbot'
+    | '/consultations'
+    | '/leads'
+    | '/patients'
+    | '/settings'
+    | '/voicebot'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/ai-insights'
+    | '/analytics'
+    | '/appointments'
+    | '/automation'
+    | '/billing'
+    | '/branches'
+    | '/chatbot'
+    | '/consultations'
+    | '/leads'
+    | '/patients'
+    | '/settings'
+    | '/voicebot'
+  id:
+    | '__root__'
+    | '/'
+    | '/ai-insights'
+    | '/analytics'
+    | '/appointments'
+    | '/automation'
+    | '/billing'
+    | '/branches'
+    | '/chatbot'
+    | '/consultations'
+    | '/leads'
+    | '/patients'
+    | '/settings'
+    | '/voicebot'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AiInsightsRoute: typeof AiInsightsRoute
+  AnalyticsRoute: typeof AnalyticsRoute
+  AppointmentsRoute: typeof AppointmentsRoute
+  AutomationRoute: typeof AutomationRoute
+  BillingRoute: typeof BillingRoute
+  BranchesRoute: typeof BranchesRoute
+  ChatbotRoute: typeof ChatbotRoute
+  ConsultationsRoute: typeof ConsultationsRoute
+  LeadsRoute: typeof LeadsRoute
+  PatientsRoute: typeof PatientsRoute
+  SettingsRoute: typeof SettingsRoute
+  VoicebotRoute: typeof VoicebotRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/voicebot': {
+      id: '/voicebot'
+      path: '/voicebot'
+      fullPath: '/voicebot'
+      preLoaderRoute: typeof VoicebotRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/patients': {
+      id: '/patients'
+      path: '/patients'
+      fullPath: '/patients'
+      preLoaderRoute: typeof PatientsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/leads': {
+      id: '/leads'
+      path: '/leads'
+      fullPath: '/leads'
+      preLoaderRoute: typeof LeadsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/consultations': {
+      id: '/consultations'
+      path: '/consultations'
+      fullPath: '/consultations'
+      preLoaderRoute: typeof ConsultationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/chatbot': {
+      id: '/chatbot'
+      path: '/chatbot'
+      fullPath: '/chatbot'
+      preLoaderRoute: typeof ChatbotRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/branches': {
+      id: '/branches'
+      path: '/branches'
+      fullPath: '/branches'
+      preLoaderRoute: typeof BranchesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/billing': {
+      id: '/billing'
+      path: '/billing'
+      fullPath: '/billing'
+      preLoaderRoute: typeof BillingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/automation': {
+      id: '/automation'
+      path: '/automation'
+      fullPath: '/automation'
+      preLoaderRoute: typeof AutomationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/appointments': {
+      id: '/appointments'
+      path: '/appointments'
+      fullPath: '/appointments'
+      preLoaderRoute: typeof AppointmentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/analytics': {
+      id: '/analytics'
+      path: '/analytics'
+      fullPath: '/analytics'
+      preLoaderRoute: typeof AnalyticsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ai-insights': {
+      id: '/ai-insights'
+      path: '/ai-insights'
+      fullPath: '/ai-insights'
+      preLoaderRoute: typeof AiInsightsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -53,17 +297,19 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AiInsightsRoute: AiInsightsRoute,
+  AnalyticsRoute: AnalyticsRoute,
+  AppointmentsRoute: AppointmentsRoute,
+  AutomationRoute: AutomationRoute,
+  BillingRoute: BillingRoute,
+  BranchesRoute: BranchesRoute,
+  ChatbotRoute: ChatbotRoute,
+  ConsultationsRoute: ConsultationsRoute,
+  LeadsRoute: LeadsRoute,
+  PatientsRoute: PatientsRoute,
+  SettingsRoute: SettingsRoute,
+  VoicebotRoute: VoicebotRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
