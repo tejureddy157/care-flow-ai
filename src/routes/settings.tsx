@@ -1,108 +1,108 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
 import { AppShell } from "@/components/app-shell";
-import { PageHeader, SectionCard, Badge } from "@/components/ui-bits";
-import { Bell, Lock, Plug, Users, Globe2, CreditCard, Building2, Check } from "lucide-react";
+import { PageHeader, SectionCard } from "@/components/ui-bits";
+import { useAuth } from "@/hooks/use-auth";
+import { supabase } from "@/integrations/supabase/client";
+import { Loader2, User, Building2, LogOut } from "lucide-react";
+import { toast } from "sonner";
+import { useNavigate } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/settings")({
   component: Settings,
   head: () => ({ meta: [{ title: "Settings — Medilume" }] }),
 });
 
-const integrations = [
-  { name: "WhatsApp Cloud API", desc: "Bi-directional patient messaging", connected: true },
-  { name: "Twilio Voice", desc: "AI voice receptionist & calls", connected: true },
-  { name: "Razorpay", desc: "Online payments & invoicing", connected: true },
-  { name: "Google Calendar", desc: "Two-way doctor calendar sync", connected: true },
-  { name: "OpenAI GPT", desc: "Chatbot & insights engine", connected: true },
-  { name: "ElevenLabs", desc: "Natural voice synthesis", connected: false },
-  { name: "Athenahealth EHR", desc: "Electronic health records", connected: false },
-  { name: "Stripe", desc: "International payments", connected: false },
-];
-
-const roles = [
-  { role: "Super Admin", users: 2, perms: "Full access" },
-  { role: "Hospital Admin", users: 12, perms: "Branch + finance" },
-  { role: "Doctor", users: 84, perms: "Consultations, records" },
-  { role: "Receptionist", users: 38, perms: "Appointments, leads" },
-  { role: "Billing Staff", users: 21, perms: "Invoices, payments" },
-  { role: "Coordinator", users: 16, perms: "Lead pipeline" },
-  { role: "Marketing", users: 9, perms: "Campaigns, analytics" },
-];
-
-const tabs = [
-  { icon: Building2, label: "Organization" },
-  { icon: Users, label: "Team & Roles" },
-  { icon: Plug, label: "Integrations" },
-  { icon: Bell, label: "Notifications" },
-  { icon: Lock, label: "Security" },
-  { icon: CreditCard, label: "Billing & Plan" },
-  { icon: Globe2, label: "Localization" },
-];
-
 function Settings() {
+  const { user, profile, signOut } = useAuth();
+  const navigate = useNavigate();
+  const [fullName, setFullName] = useState(profile?.full_name ?? "");
+  const [role, setRole] = useState(profile?.role ?? "staff");
+  const [branch, setBranch] = useState(profile?.branch ?? "");
+
+  const save = useMutation({
+    mutationFn: async () => {
+      if (!user) throw new Error("Not signed in");
+      const { error } = await supabase
+        .from("profiles")
+        .update({ full_name: fullName, role, branch: branch || null })
+        .eq("id", user.id);
+      if (error) throw error;
+    },
+    onSuccess: () => toast.success("Profile updated"),
+    onError: (e: any) => toast.error(e.message),
+  });
+
+  const handleLogout = async () => {
+    await signOut();
+    navigate({ to: "/login", replace: true });
+  };
+
   return (
     <AppShell>
-      <PageHeader title="Settings" subtitle="Configure your organization, team & integrations" />
+      <PageHeader title="Settings" subtitle="Manage your profile and account" />
 
-      <div className="grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-6">
-        <nav className="space-y-1 lg:sticky lg:top-20 h-fit">
-          {tabs.map((t, i) => {
-            const Icon = t.icon;
-            return (
-              <button key={t.label} className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${i === 2 ? "bg-primary-soft text-primary font-medium" : "text-muted-foreground hover:bg-muted"}`}>
-                <Icon className="h-4 w-4" /> {t.label}
-              </button>
-            );
-          })}
-        </nav>
+      <div className="max-w-2xl space-y-6">
+        <SectionCard title="Profile" subtitle="Update how you appear across the CRM">
+          <form
+            onSubmit={(e) => { e.preventDefault(); save.mutate(); }}
+            className="space-y-4"
+          >
+            <Field label="Email" icon={<User className="h-4 w-4" />}>
+              <input value={user?.email || ""} disabled
+                className="w-full h-10 px-3 rounded-lg bg-muted/40 border border-transparent text-sm text-muted-foreground" />
+            </Field>
+            <Field label="Full name">
+              <input value={fullName} onChange={(e) => setFullName(e.target.value)}
+                className="w-full h-10 px-3 rounded-lg bg-muted/60 border border-transparent focus:bg-card focus:border-border focus:outline-none text-sm" />
+            </Field>
+            <Field label="Role">
+              <select value={role} onChange={(e) => setRole(e.target.value)}
+                className="w-full h-10 px-3 rounded-lg bg-muted/60 border border-transparent focus:bg-card focus:border-border focus:outline-none text-sm">
+                <option value="admin">Admin</option>
+                <option value="doctor">Doctor</option>
+                <option value="receptionist">Receptionist</option>
+                <option value="billing">Billing</option>
+                <option value="coordinator">Coordinator</option>
+                <option value="staff">Staff</option>
+              </select>
+            </Field>
+            <Field label="Branch" icon={<Building2 className="h-4 w-4" />}>
+              <input value={branch} onChange={(e) => setBranch(e.target.value)} placeholder="Your branch"
+                className="w-full h-10 px-3 rounded-lg bg-muted/60 border border-transparent focus:bg-card focus:border-border focus:outline-none text-sm" />
+            </Field>
+            <button
+              type="submit"
+              disabled={save.isPending}
+              className="h-10 px-5 rounded-lg bg-gradient-brand text-white text-sm font-medium shadow-glow inline-flex items-center gap-2 disabled:opacity-60"
+            >
+              {save.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
+              Save changes
+            </button>
+          </form>
+        </SectionCard>
 
-        <div className="space-y-6">
-          <SectionCard title="Integrations" subtitle="Connect your tools and data sources">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {integrations.map((it) => (
-                <div key={it.name} className="rounded-xl border p-4 hover:border-primary/40 transition-colors">
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <div className="font-medium">{it.name}</div>
-                      <div className="text-xs text-muted-foreground mt-0.5">{it.desc}</div>
-                    </div>
-                    {it.connected ? (
-                      <Badge tone="success"><Check className="h-3 w-3" /> Connected</Badge>
-                    ) : (
-                      <button className="text-xs font-medium text-primary hover:underline">Connect</button>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </SectionCard>
-
-          <SectionCard title="Team & Roles" subtitle="Role-based access control">
-            <div className="overflow-x-auto -mx-5">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="text-left text-xs uppercase tracking-wider text-muted-foreground border-y bg-muted/30">
-                    <th className="px-5 py-3 font-medium">Role</th>
-                    <th className="px-3 py-3 font-medium">Members</th>
-                    <th className="px-3 py-3 font-medium">Permissions</th>
-                    <th className="px-5 py-3 font-medium text-right">Manage</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y">
-                  {roles.map((r) => (
-                    <tr key={r.role}>
-                      <td className="px-5 py-3 font-medium">{r.role}</td>
-                      <td className="px-3 py-3">{r.users}</td>
-                      <td className="px-3 py-3 text-muted-foreground">{r.perms}</td>
-                      <td className="px-5 py-3 text-right"><button className="text-xs font-medium text-primary hover:underline">Edit</button></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </SectionCard>
-        </div>
+        <SectionCard title="Session">
+          <button
+            onClick={handleLogout}
+            className="h-10 px-4 rounded-lg border bg-card text-sm font-medium inline-flex items-center gap-2 text-destructive hover:bg-destructive/10"
+          >
+            <LogOut className="h-4 w-4" /> Log out
+          </button>
+        </SectionCard>
       </div>
     </AppShell>
+  );
+}
+
+function Field({ label, icon, children }: { label: string; icon?: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <div>
+      <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+        {icon}{label}
+      </label>
+      <div className="mt-1.5">{children}</div>
+    </div>
   );
 }
