@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as PatientsRouteImport } from './routes/patients'
 import { Route as LeadsRouteImport } from './routes/leads'
+import { Route as ChatbotRouteImport } from './routes/chatbot'
 import { Route as BillingRouteImport } from './routes/billing'
 import { Route as AppointmentsRouteImport } from './routes/appointments'
 import { Route as IndexRouteImport } from './routes/index'
@@ -23,6 +24,11 @@ const PatientsRoute = PatientsRouteImport.update({
 const LeadsRoute = LeadsRouteImport.update({
   id: '/leads',
   path: '/leads',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChatbotRoute = ChatbotRouteImport.update({
+  id: '/chatbot',
+  path: '/chatbot',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BillingRoute = BillingRouteImport.update({
@@ -45,6 +51,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/appointments': typeof AppointmentsRoute
   '/billing': typeof BillingRoute
+  '/chatbot': typeof ChatbotRoute
   '/leads': typeof LeadsRoute
   '/patients': typeof PatientsRoute
 }
@@ -52,6 +59,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/appointments': typeof AppointmentsRoute
   '/billing': typeof BillingRoute
+  '/chatbot': typeof ChatbotRoute
   '/leads': typeof LeadsRoute
   '/patients': typeof PatientsRoute
 }
@@ -60,21 +68,36 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/appointments': typeof AppointmentsRoute
   '/billing': typeof BillingRoute
+  '/chatbot': typeof ChatbotRoute
   '/leads': typeof LeadsRoute
   '/patients': typeof PatientsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/appointments' | '/billing' | '/leads' | '/patients'
+  fullPaths:
+    | '/'
+    | '/appointments'
+    | '/billing'
+    | '/chatbot'
+    | '/leads'
+    | '/patients'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/appointments' | '/billing' | '/leads' | '/patients'
-  id: '__root__' | '/' | '/appointments' | '/billing' | '/leads' | '/patients'
+  to: '/' | '/appointments' | '/billing' | '/chatbot' | '/leads' | '/patients'
+  id:
+    | '__root__'
+    | '/'
+    | '/appointments'
+    | '/billing'
+    | '/chatbot'
+    | '/leads'
+    | '/patients'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppointmentsRoute: typeof AppointmentsRoute
   BillingRoute: typeof BillingRoute
+  ChatbotRoute: typeof ChatbotRoute
   LeadsRoute: typeof LeadsRoute
   PatientsRoute: typeof PatientsRoute
 }
@@ -93,6 +116,13 @@ declare module '@tanstack/react-router' {
       path: '/leads'
       fullPath: '/leads'
       preLoaderRoute: typeof LeadsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/chatbot': {
+      id: '/chatbot'
+      path: '/chatbot'
+      fullPath: '/chatbot'
+      preLoaderRoute: typeof ChatbotRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/billing': {
@@ -123,6 +153,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppointmentsRoute: AppointmentsRoute,
   BillingRoute: BillingRoute,
+  ChatbotRoute: ChatbotRoute,
   LeadsRoute: LeadsRoute,
   PatientsRoute: PatientsRoute,
 }
