@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Plus, Search, Pencil, Trash2, Loader2, Inbox } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/hooks/use-auth";
+
 import { AppShell } from "@/components/app-shell";
 import { PageHeader, SectionCard } from "@/components/ui-bits";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
@@ -50,7 +50,7 @@ export function CrudPage<T extends { id: string; [k: string]: any }>(props: Prop
     orderBy = "created_at", searchKeys = [], emptyHint,
   } = props;
   const qc = useQueryClient();
-  const { user } = useAuth();
+  
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<T | null>(null);
   const [confirmDel, setConfirmDel] = useState<T | null>(null);
@@ -79,7 +79,7 @@ export function CrudPage<T extends { id: string; [k: string]: any }>(props: Prop
         const { error } = await supabase.from(table as any).update(clean).eq("id", editing.id);
         if (error) throw error;
       } else {
-        clean.created_by = user?.id ?? null;
+        clean.created_by = null;
         const { error } = await supabase.from(table as any).insert(clean);
         if (error) throw error;
       }
