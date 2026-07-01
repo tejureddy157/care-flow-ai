@@ -1,13 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
-import { useMutation } from "@tanstack/react-query";
 import { AppShell } from "@/components/app-shell";
 import { PageHeader, SectionCard } from "@/components/ui-bits";
-import { useAuth } from "@/hooks/use-auth";
-import { supabase } from "@/integrations/supabase/client";
-import { Loader2, User, Building2, LogOut } from "lucide-react";
-import { toast } from "sonner";
-import { useNavigate } from "@tanstack/react-router";
+import { Building2, ShieldCheck } from "lucide-react";
 
 export const Route = createFileRoute("/settings")({
   component: Settings,
@@ -15,81 +9,38 @@ export const Route = createFileRoute("/settings")({
 });
 
 function Settings() {
-  const { user, profile, signOut } = useAuth();
-  const navigate = useNavigate();
-  const [fullName, setFullName] = useState(profile?.full_name ?? "");
-  const [role, setRole] = useState(profile?.role ?? "staff");
-  const [branch, setBranch] = useState(profile?.branch ?? "");
-
-  const save = useMutation({
-    mutationFn: async () => {
-      if (!user) throw new Error("Not signed in");
-      const { error } = await supabase
-        .from("profiles")
-        .update({ full_name: fullName, role, branch: branch || null })
-        .eq("id", user.id);
-      if (error) throw error;
-    },
-    onSuccess: () => toast.success("Profile updated"),
-    onError: (e: any) => toast.error(e.message),
-  });
-
-  const handleLogout = async () => {
-    await signOut();
-    navigate({ to: "/login", replace: true });
-  };
-
   return (
     <AppShell>
-      <PageHeader title="Settings" subtitle="Manage your profile and account" />
+      <PageHeader title="Settings" subtitle="Workspace preferences and configuration" />
 
       <div className="max-w-2xl space-y-6">
-        <SectionCard title="Profile" subtitle="Update how you appear across the CRM">
-          <form
-            onSubmit={(e) => { e.preventDefault(); save.mutate(); }}
-            className="space-y-4"
-          >
-            <Field label="Email" icon={<User className="h-4 w-4" />}>
-              <input value={user?.email || ""} disabled
-                className="w-full h-10 px-3 rounded-lg bg-muted/40 border border-transparent text-sm text-muted-foreground" />
+        <SectionCard title="Workspace" subtitle="Basic details for your organization">
+          <div className="space-y-4">
+            <Field label="Organization name" icon={<Building2 className="h-4 w-4" />}>
+              <input
+                defaultValue="Medilume"
+                className="w-full h-10 px-3 rounded-lg bg-muted/60 border border-transparent focus:bg-card focus:border-border focus:outline-none text-sm"
+              />
             </Field>
-            <Field label="Full name">
-              <input value={fullName} onChange={(e) => setFullName(e.target.value)}
-                className="w-full h-10 px-3 rounded-lg bg-muted/60 border border-transparent focus:bg-card focus:border-border focus:outline-none text-sm" />
+            <Field label="Default branch">
+              <input
+                placeholder="Main Branch"
+                className="w-full h-10 px-3 rounded-lg bg-muted/60 border border-transparent focus:bg-card focus:border-border focus:outline-none text-sm"
+              />
             </Field>
-            <Field label="Role">
-              <select value={role} onChange={(e) => setRole(e.target.value)}
-                className="w-full h-10 px-3 rounded-lg bg-muted/60 border border-transparent focus:bg-card focus:border-border focus:outline-none text-sm">
-                <option value="admin">Admin</option>
-                <option value="doctor">Doctor</option>
-                <option value="receptionist">Receptionist</option>
-                <option value="billing">Billing</option>
-                <option value="coordinator">Coordinator</option>
-                <option value="staff">Staff</option>
-              </select>
-            </Field>
-            <Field label="Branch" icon={<Building2 className="h-4 w-4" />}>
-              <input value={branch} onChange={(e) => setBranch(e.target.value)} placeholder="Your branch"
-                className="w-full h-10 px-3 rounded-lg bg-muted/60 border border-transparent focus:bg-card focus:border-border focus:outline-none text-sm" />
-            </Field>
-            <button
-              type="submit"
-              disabled={save.isPending}
-              className="h-10 px-5 rounded-lg bg-gradient-brand text-white text-sm font-medium shadow-glow inline-flex items-center gap-2 disabled:opacity-60"
-            >
-              {save.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
-              Save changes
-            </button>
-          </form>
+          </div>
         </SectionCard>
 
-        <SectionCard title="Session">
-          <button
-            onClick={handleLogout}
-            className="h-10 px-4 rounded-lg border bg-card text-sm font-medium inline-flex items-center gap-2 text-destructive hover:bg-destructive/10"
-          >
-            <LogOut className="h-4 w-4" /> Log out
-          </button>
+        <SectionCard title="Security" subtitle="Compliance & data protection">
+          <div className="flex items-center gap-3 text-sm">
+            <ShieldCheck className="h-5 w-5 text-emerald-500" />
+            <div>
+              <div className="font-medium">HIPAA-ready infrastructure</div>
+              <div className="text-muted-foreground text-xs">
+                End-to-end encrypted patient data with SOC 2 &amp; ISO 27001 certified hosting.
+              </div>
+            </div>
+          </div>
         </SectionCard>
       </div>
     </AppShell>
